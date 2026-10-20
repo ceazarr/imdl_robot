@@ -1,0 +1,37 @@
+services:
+  humble:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USERNAME: ros
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    image: ros2-humble-dev
+    container_name: humble
+
+    # Host networking + shared IPC so DDS discovery works with the host/LAN
+    network_mode: host
+    ipc: host
+
+    working_dir: /home/ros/projects/${WS}
+
+    tty: true
+    command: ["bash", "-c", "echo ' container is up.' && exec sleep infinity"]
+
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - DISPLAY=${DISPLAY:-:0}             # GUI (rviz2, rqt)
+      - ROS_WS=/home/ros/projects/${WS}
+
+    volumes:
+      # Your ROS projects (this folder), lives on the host
+      - ./:/home/ros/projects
+      # X11 socket for GUI apps
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+    # Uncomment for hardware access (e.g. USB-serial motor drivers)
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # group_add:
+    #   - dialout
