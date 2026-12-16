@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      network: host
       args:
         USERNAME: ros
         USER_UID: ${USER_UID:-1000}
@@ -20,18 +21,26 @@ services:
     command: ["bash", "-c", "echo ' container is up.' && exec sleep infinity"]
 
     environment:
-      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-4}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       - DISPLAY=${DISPLAY:-:0}             # GUI (rviz2, rqt)
       - ROS_WS=/home/ros/projects/${WS}
 
     volumes:
       # Your ROS projects (this folder), lives on the host
       - ./:/home/ros/projects
-      # X11 socket for GUI apps
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # X11 socket for GUI apps (Linux default; override X11_SOCKET for WSLg)
+      - ${X11_SOCKET:-/tmp/.X11-unix}:/tmp/.X11-unix:rw
+      # Hotplug-friendly serial & USB camera access
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
 
-    # Uncomment for hardware access (e.g. USB-serial motor drivers)
-    # devices:
-    #   - /dev/ttyUSB0:/dev/ttyUSB0
-    # group_add:
-    #   - dialout
+    device_cgroup_rules:
+      - 'c 188:* rmw'   # /dev/ttyUSB* (LiDAR / USB-serial)
+      - 'c 166:* rmw'   # /dev/ttyACM* (Arduino / Dynamixel)
+      - 'c 189:* rmw'   # /dev/bus/usb/* (Orbbec camera USB access)
+      - 'c 81:* rmw'    # /dev/video* (V4L2 camera devices)
+
+    group_add:
+      - dialout
+      - video
