@@ -4,3 +4,9 @@
 [submodule "system_ws/src/perception"]
 	path = system_ws/src/perception
 	url = https://github.com/ceazarr/imdl_perception.git
+[submodule "system_ws/src/navigation"]
+	path = system_ws/src/navigation
+	url = https://github.com/shellyshampaine/imdl_navigation.git
+[submodule "system_ws/src/easy_dynamixel_control"]
+	path = system_ws/src/easy_dynamixel_control
+	url = https://github.com/shellyshampaine/easy_dynamixel_control.git
