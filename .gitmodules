@@ -1,0 +1,6 @@
+[submodule "system_ws/src/orchestration"]
+	path = system_ws/src/orchestration
+	url = https://github.com/ceazarr/imdl_orchestration.git
+[submodule "system_ws/src/perception"]
+	path = system_ws/src/perception
+	url = https://github.com/ceazarr/imdl_perception.git
